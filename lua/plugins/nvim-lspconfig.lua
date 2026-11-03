@@ -11,6 +11,8 @@ REQUIRED_MASON_LSPS = {
     "tsgo",
     "css-lsp",
     "harper-ls",
+    "ruff",
+    "texlab"
 }
 
 REQUIRED_LSPCONFIG_SERVERS = {
@@ -26,6 +28,8 @@ REQUIRED_LSPCONFIG_SERVERS = {
     "tsgo",
     "cssls",
     "harper_ls",
+    "ruff",
+    "texlab"
 }
 
 local config = function()
@@ -76,6 +80,11 @@ local config = function()
                     dialect = "British",
                 },
             },
+        },
+        ruff = {
+            on_attach = function(client, bufnr)
+                client.server_capabilities.hoverProvider = false
+            end,
         },
     }
 
