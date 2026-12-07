@@ -10,9 +10,9 @@ REQUIRED_MASON_LSPS = {
     "clangd",
     "tsgo",
     "css-lsp",
-    "harper-ls",
     "ruff",
-    "texlab"
+    "texlab",
+    "ltex-ls-plus"
 }
 
 REQUIRED_LSPCONFIG_SERVERS = {
@@ -27,9 +27,9 @@ REQUIRED_LSPCONFIG_SERVERS = {
     "clangd",
     "tsgo",
     "cssls",
-    "harper_ls",
     "ruff",
-    "texlab"
+    "texlab",
+    "ltex_plus"
 }
 
 local config = function()
@@ -74,17 +74,33 @@ local config = function()
     }
 
     local server_overrides = {
-        harper_ls = {
-            settings = {
-                ["harper-ls"] = {
-                    dialect = "British",
-                },
-            },
-        },
         ruff = {
             on_attach = function(client, bufnr)
                 client.server_capabilities.hoverProvider = false
             end,
+        },
+        ltex_plus = {
+            filetypes = { "tex", "plaintex", "bib", "markdown", "text", "gitcommit" },
+            on_attach = function(client, bufnr)
+                default_server_config.on_attach(client, bufnr)
+                -- Per-project dictionary in <project root>/.ltex (root = nearest .git, else cwd).
+                -- ltex_extra caches its path when first loaded, so reload it to pick up this project.
+                package.loaded["ltex_extra.utils.fs"] = nil
+                package.loaded["ltex_extra.commands-lsp"] = nil
+                require("ltex_extra").setup {
+                    load_langs = { "en-GB" },
+                    path = (client.root_dir or vim.uv.cwd()) .. "/.ltex",
+                }
+            end,
+            settings = {
+                ltex = {
+                    language = "en-GB",
+                    checkFrequency = "save",
+                    additionalRules = {
+                        enablePickyRules = true,
+                    },
+                },
+            },
         },
     }
 
